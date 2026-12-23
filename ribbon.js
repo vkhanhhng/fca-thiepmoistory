@@ -129,5 +129,7 @@ function render(p) {
   renderer.render(scene, camera);
   return cv;
 }
+// warm up once at load: compiles the shaders and uploads the geometry now, so the first frame of the pass doesn't stall playback
+renderer.compile(scene, camera); render(0.5); render(0);
 window.RIB = { render };
 window.dispatchEvent(new Event('ribbon-ready'));

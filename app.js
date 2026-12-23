@@ -137,12 +137,11 @@ function sweep(t,s0,d=1.3){
   x.save();x.globalCompositeOperation='overlay';x.globalAlpha=Math.sin(Math.PI*p);x.fillStyle=g;x.fillRect(0,560,W,H-560);x.restore();
 }
 // 3D champagne ribbon sweeps diagonally across the lens; the cut to the bars scene happens while it covers the frame
-// 3D ribbon glides across the macro shot of Southeast Asia (clip 4.8-7.0 s), slowest while it covers the map
-const R0=VG+4.8,R1=VG+7.0;
+// 3D ribbon whips across the macro shot of Southeast Asia (clip 5.0-6.2 s) at an even speed
+const R0=VG+5.0,R1=VG+6.2;
 function ribbonWipe(t){
   if(t<R0||t>R1||!window.RIB)return;
-  const u=(t-R0)/(R1-R0),q=2*u-1,s2=.6*q+.4*q*q*q;
-  x.drawImage(window.RIB.render((s2+1)/2),0,0,W,H);
+  x.drawImage(window.RIB.render((t-R0)/(R1-R0)),0,0,W,H);
 }
 function frame(t){
   background(t);ribbonWipe(t); // before the footage starts this is its own first frame, so the ground carries straight into it
