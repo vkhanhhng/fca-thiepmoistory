@@ -21,7 +21,8 @@ const loaded=Promise.all([...Object.keys(L).map(k=>new Promise(r=>{const i=new I
 const markP=MARK.map(d=>new Path2D(d)),wordP=WORD.map(d=>new Path2D(d));
 
 const fontsReady=Promise.all(['400 60px "SVN-Apparat"'].map(f=>document.fonts.load(f,'Nguyễn Đức Ông Bà'))).catch(()=>{});
-const ready=Promise.all([fontsReady,loaded]);
+const ribbonReady=new Promise(r=>{if(window.RIB)r();else{window.addEventListener('ribbon-ready',r,{once:true});setTimeout(r,3000)}});
+const ready=Promise.all([fontsReady,loaded,ribbonReady]);
 
 // logo: 390x126 units; rays appear one by one, then the wordmark
 function logo(cx,cy,scale,t0,t,alpha=1,col='#84796D'){
@@ -53,7 +54,7 @@ function rule(y,half,p){
   g.addColorStop(0,'rgba(134,102,59,0)');g.addColorStop(.5,'rgba(134,102,59,.9)');g.addColorStop(1,'rgba(134,102,59,0)');
   x.fillStyle=g;x.fillRect(540-half*p,y,half*2*p,2);
 }
-function guest(){const n=nm.value.trim()||'Tên khách mời';return ((hon.value?hon.value+' ':'')+n).toLocaleUpperCase('vi')}
+function guest(){const n=(nm.value.trim()||'Tên khách mời').toLocaleUpperCase('vi');return (hon.value?hon.value+' ':'')+n}
 let NS=0;
 function name(a,dy,t,s0){
   if(a<=0)return;const s=guest();
@@ -71,7 +72,7 @@ function name(a,dy,t,s0){
 }
 // guest photo inside the gold ring (cover-fit, clipped to the circle)
 let photo=null;
-const RC={x:539.7,y:365.4,r:106.2};
+const RC={x:539.7,y:365.4,r:119}; // photo frame a little bigger than the Figma 106 px (client request)
 function ring(a,t){
   if(a<=0)return;const s=.85+.15*a;
   x.save();x.globalAlpha=a;x.translate(RC.x,RC.y);x.scale(s,s);
@@ -136,13 +137,15 @@ function sweep(t,s0,d=1.3){
   x.save();x.globalCompositeOperation='overlay';x.globalAlpha=Math.sin(Math.PI*p);x.fillStyle=g;x.fillRect(0,560,W,H-560);x.restore();
 }
 // 3D champagne ribbon sweeps diagonally across the lens; the cut to the bars scene happens while it covers the frame
-const R0=GAP-.5,R1=GAP+.5;
+// 3D ribbon glides across the macro shot of Southeast Asia (clip 4.8-7.0 s), slowest while it covers the map
+const R0=VG+4.8,R1=VG+7.0;
 function ribbonWipe(t){
   if(t<R0||t>R1||!window.RIB)return;
-  x.drawImage(window.RIB.render((t-R0)/(R1-R0)),0,0,W,H);
+  const u=(t-R0)/(R1-R0),q=2*u-1,s2=.6*q+.4*q*q*q;
+  x.drawImage(window.RIB.render((s2+1)/2),0,0,W,H);
 }
 function frame(t){
-  background(t); // before the footage starts this is its own first frame, so the ground carries straight into it
+  background(t);ribbonWipe(t); // before the footage starts this is its own first frame, so the ground carries straight into it
   const T=TXT; // text comes in as the camera settles on the final scene
   const a1=ph(t,T+.2,.6);layer('kinhmoi',a1,(1-a1)*14);
   ring(ph(t,T+.45,.7),t);

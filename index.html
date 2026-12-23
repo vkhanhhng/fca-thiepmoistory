@@ -43,7 +43,7 @@ button:disabled{opacity:.5;cursor:default}
 <h1>Thiệp mời motion</h1>
 <p class="sub">FChoice Awards 2026 · Nhập tên khách mời, xem trước rồi tải video 9:16.</p>
 <label for="hon">Danh xưng</label>
-<select id="hon"><option value="">Không dùng</option><option>Ông</option><option>Bà</option><option>Anh</option><option>Chị</option></select>
+<select id="hon"><option value="">Không dùng</option><option>Ms.</option><option>Mr.</option></select>
 <label for="ph">Ảnh khách mời</label>
 <input id="ph" type="file" accept="image/*">
 <label for="nm">Tên khách mời</label>
@@ -53,10 +53,12 @@ button:disabled{opacity:.5;cursor:default}
 <button id="exp" class="pri">Tải video</button>
 </div>
 <div class="bar"><i id="prog"></i></div>
-<p class="note" id="note">Video dài khoảng 17 giây: logo mở đầu, clip motion quay một mạch, chữ hiện dần trên khung cuối có quả cầu xoay, kèm nhạc của clip.</p>
+<p class="note" id="note">Video dài khoảng 17 giây: logo mở đầu, clip motion có dải ribbon lướt qua, chữ hiện dần trên khung cuối có quả cầu xoay, kèm nhạc của clip.</p>
 </aside>
 </main>
-<video id="vid" src="bg15.mp4" muted playsinline preload="auto" style="display:none"></video>
+<video id="vid" src="bg16.mp4" muted playsinline preload="auto" style="display:none"></video>
+<script type="importmap">{"imports":{"three":"./three.module.js"}}</script>
+<script type="module" src="ribbon.js"></script>
 <script src="mp4-muxer.js"></script>
 <script src="logo.js"></script>
 <script src="app.js"></script>
