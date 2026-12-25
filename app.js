@@ -59,14 +59,24 @@ let NS=0;
 function name(a,dy,t,s0){
   if(a<=0)return;const s=guest();
   // Figma: SVN-Apparat Medium 23.66 px, tracking 6%, #84796D (Medium approximated with a hairline stroke on Regular)
+  // long entries ("Ms. X - Chức danh ...") run onto a second line instead of shrinking: break at " - " if there is one, else at the word nearest the middle
   let size=23.66;const setF=()=>{x.font=`400 ${size}px "SVN-Apparat",sans-serif`;try{x.letterSpacing=(size*.06).toFixed(2)+'px'}catch(e){}};setF();
-  while(x.measureText(s).width>640&&size>12){size-=.5;setF()}
-  const w=x.measureText(s).width,y=513+dy;
-  x.save();x.globalAlpha=a;x.textAlign='center';x.fillStyle='#84796D';x.strokeStyle='#84796D';x.lineWidth=.55;x.lineJoin='round';x.fillText(s,539.7,y);x.strokeText(s,539.7,y);
+  const MAXW=880;let lines=[s];
+  if(x.measureText(s).width>MAXW){
+    const k=s.indexOf(' - ');
+    if(k>0)lines=[s.slice(0,k).trim(),s.slice(k+3).trim()];
+    else{const wd=s.split(' ');let best=null;
+      for(let i=1;i<wd.length;i++){const l1=wd.slice(0,i).join(' '),l2=wd.slice(i).join(' '),m=Math.max(x.measureText(l1).width,x.measureText(l2).width);if(!best||m<best[0])best=[m,[l1,l2]]}
+      if(best)lines=best[1]}
+  }
+  while(Math.max(...lines.map(l=>x.measureText(l).width))>MAXW&&size>14){size-=.5;setF()}
+  const lh=size*1.3,y0=513+dy;
+  x.save();x.globalAlpha=a;x.textAlign='center';x.fillStyle='#84796D';x.strokeStyle='#84796D';x.lineWidth=.55;x.lineJoin='round';
+  lines.forEach((l,i)=>{x.fillText(l,539.7,y0+i*lh);x.strokeText(l,539.7,y0+i*lh)});
   const p=(t-s0)/1.1;
-  if(p>0&&p<1){const sx=540-w/2-120+(w+240)*p;const h=x.createLinearGradient(sx-70,0,sx+70,0);
+  if(p>0&&p<1){const w=Math.max(...lines.map(l=>x.measureText(l).width));const sx=540-w/2-120+(w+240)*p;const h=x.createLinearGradient(sx-70,0,sx+70,0);
     h.addColorStop(0,'rgba(255,250,236,0)');h.addColorStop(.5,'rgba(255,251,240,.9)');h.addColorStop(1,'rgba(255,250,236,0)');
-    x.globalCompositeOperation='source-atop';x.fillStyle=h;x.fillText(s,539.7,y)}
+    x.globalCompositeOperation='source-atop';x.fillStyle=h;lines.forEach((l,i)=>x.fillText(l,539.7,y0+i*lh))}
   try{x.letterSpacing='0px'}catch(e){}
   x.restore();
 }
@@ -269,7 +279,7 @@ expBtn.addEventListener('click',async()=>{
   v.currentTime=VD-.02;
   if(!blob){note.textContent='Trình duyệt này không xuất được video. Hãy dùng Chrome hoặc Safari bản mới.';expBtn.disabled=playBtn.disabled=false;return}
   const ext=blob.type.includes('mp4')?'mp4':'webm';
-  const safe=guest().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'khach-moi';
+  const safe=guest().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60).replace(/-$/,'')||'khach-moi';
   const filename=`Thiep-moi-FChoice-2026-${safe}.${ext}`;
   let saved=false;
   try{const dl=window.claude?await window.claude.use('downloads'):null;if(dl){await dl.save({filename,data:blob});saved=true}}catch(e){}
